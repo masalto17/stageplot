@@ -23,6 +23,8 @@ import { UI } from '@/i18n/idioma';
  */
 export default function StagePlotApp() {
   const [listo, setListo] = useState(false);
+  // On touch-sized screens start with the workspace free to scroll; editing is explicit.
+  const [navegar, setNavegar] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 1000px)').matches);
   const [tab, setTab] = useState<'plano' | 'canales'>('plano');
   const [aviso, setAviso] = useState<string | null>(null);
   const lienzoRef = useRef<HTMLDivElement>(null);
@@ -137,7 +139,7 @@ export default function StagePlotApp() {
   };
 
   return (
-    <div className="ma-editor">
+    <div className={`ma-editor${navegar ? " ma-editor--navegar" : ""}`}>
       <BarraSuperior lienzoRef={lienzoRef} />
 
       {aviso && (
@@ -192,7 +194,13 @@ export default function StagePlotApp() {
                 {t.canales}
               </button>
             </div>
+            <div className="ma-modos" role="group" aria-label={idioma === 'es' ? 'Modo de trabajo' : 'Workspace mode'}>
+              <button type="button" className={`ma-controles__opc ma-modo-vista${navegar ? ' ma-controles__opc--activo' : ''}`} aria-pressed={navegar} onClick={() => setNavegar(true)}>{idioma === 'es' ? 'Mover vista' : 'Pan view'}</button>
+              <button type="button" className={`ma-controles__opc ma-modo-vista${!navegar ? ' ma-controles__opc--activo' : ''}`} aria-pressed={!navegar} onClick={() => setNavegar(false)}>{idioma === 'es' ? 'Editar' : 'Edit'}</button>
+            </div>
             <ControlesLienzo />
+          {/* A separate mode prevents an ordinary swipe from editing a stage item. */}
+            <p className="ma-navegar-ayuda">{idioma === 'es' ? (navegar ? 'Deslizá para ver el escenario. Usá + / − para acercar y elegí Editar para mover instrumentos.' : 'Modo edición: arrastrá los instrumentos. Activá Mover vista para desplazarte.') : (navegar ? 'Swipe the stage. Use + / − to zoom; choose Edit to move gear.' : 'Edit mode: move gear. Turn on Pan view to browse.')}</p>
           </div>
 
           {/*
@@ -208,8 +216,8 @@ export default function StagePlotApp() {
             aria-hidden={tab !== 'plano'}
             style={{ display: tab === 'plano' ? 'block' : 'none' }}
           >
-            <div ref={lienzoRef}>
-              <Lienzo />
+            <div ref={lienzoRef} className="ma-lienzo-captura">
+              <Lienzo navegar={navegar} />
             </div>
           </div>
 

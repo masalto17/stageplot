@@ -92,7 +92,7 @@ export function ControlesLienzo() {
           onClick={() => setZoom(1)}
           title={t.zoomReset}
         >
-          {Math.round(zoom * 100)}%
+          {idioma === 'es' ? 'Ajustar' : 'Fit'} · {Math.round(zoom * 100)}%
         </button>
         <button
           type="button"
