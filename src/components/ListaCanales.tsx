@@ -1,6 +1,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { derivarCanales, useProyecto } from '@/store/proyecto';
 import { UI } from '@/i18n/idioma';
+import { descargarCanalesCsv } from '@/lib/canalesCsv';
 import { EQUIPOS_POR_ID, type TipoStand } from '@/icons/catalog';
 
 const STANDS: readonly TipoStand[] = ['recto', 'boom', 'corto', 'clip', 'suelo', 'otro'];
@@ -31,6 +32,16 @@ export function ListaCanales() {
   return (
     <div className={`ma-canales__contenedor${modoDetalle ? ' ma-canales--detalle' : ''}`}>
       <div className="ma-canales__barra">
+        <button
+          type="button"
+          className="ma-boton ma-boton--secundario"
+          onClick={() => descargarCanalesCsv(
+            canales.map((c) => ({ ...c, senal: t.senales[c.senal], stand: c.stand ? t.stands[c.stand] : '' })),
+            idioma,
+          )}
+        >
+          {idioma === 'es' ? 'Descargar CSV' : 'Download CSV'}
+        </button>
         <label className="ma-canales__toggle">
           <input
             type="checkbox"

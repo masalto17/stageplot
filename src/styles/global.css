@@ -951,7 +951,10 @@ button:focus-visible,
 
 .ma-canales__barra {
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
   padding: 12px 16px 8px;
   position: sticky;
   top: 0;
