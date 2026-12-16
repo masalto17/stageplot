@@ -47,7 +47,9 @@ export async function generarPdf({
   idioma,
 }: Opciones): Promise<Blob> {
   const t = UI[idioma];
-  const canvas = await html2canvas(lienzo, {
+  // Capture the full stage, not its scrolled viewport or blank surround.
+  const escenario = lienzo.querySelector<HTMLElement>('.ma-lienzo') ?? lienzo;
+  const canvas = await html2canvas(escenario, {
     backgroundColor: '#ffffff',
     // scale 1.5 en JPEG rinde ~300 dpi efectivos sobre A4 apaisado y baja el
     // peso final del PDF de ~3.5 MB (PNG scale 2) a ~500 kB, dentro del limite

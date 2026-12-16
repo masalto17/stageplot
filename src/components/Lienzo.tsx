@@ -45,7 +45,7 @@ interface GuiaAlineacion {
   valor: number;
 }
 
-export function Lienzo() {
+export function Lienzo({ navegar = false }: { navegar?: boolean }) {
   const contenedor = useRef<HTMLDivElement>(null);
   const proyecto = useProyecto((s) => s.proyecto);
   const seleccionadosIds = useProyecto((s) => s.seleccionadosIds);
@@ -66,7 +66,7 @@ export function Lienzo() {
 
   useEffect(() => {
     const raiz = contenedor.current;
-    if (!raiz) return;
+    if (!raiz || navegar) return;
 
     let arranco = false;
     let idsMovidos: string[] = [];
@@ -194,7 +194,7 @@ export function Lienzo() {
       interactable.unset();
       gestures.unset();
     };
-  }, [mover, seleccionar]);
+  }, [mover, seleccionar, navegar]);
 
   // Rueda del mouse = zoom (comportamiento pro esperado en canvas). Sin
   // modificadores para no requerir Ctrl; el lienzo no scrolla por si mismo.
@@ -218,7 +218,7 @@ export function Lienzo() {
    */
   const MIN_MARQUEE_DRAG = 6; // px del cliente
   const abrirEnFondo: React.PointerEventHandler<HTMLDivElement> = (e) => {
-    if (e.target !== e.currentTarget) return;
+    if (navegar || e.target !== e.currentTarget) return;
     const raizEl = contenedor.current;
     if (!raizEl) return;
     const rect = raizEl.getBoundingClientRect();
@@ -275,9 +275,9 @@ export function Lienzo() {
 
   return (
     <div
-      className="ma-lienzo-wrap"
+      className={`ma-lienzo-wrap${navegar ? " ma-lienzo-wrap--navegar" : ""}`}
       style={{ ['--zoom' as string]: zoom }}
-      onWheel={onWheel}
+      onWheel={navegar ? undefined : onWheel}
     >
       <div
         ref={contenedor}
@@ -306,8 +306,9 @@ export function Lienzo() {
             instrumento={inst}
             seleccionado={enSel.has(inst.id)}
             idioma={idioma}
+            navegar={navegar}
             onClickInstrumento={(e) => {
-              if (dragging) return;
+              if (dragging || navegar) return;
               const multi = e.shiftKey || e.metaKey || e.ctrlKey;
               if (multi) {
                 alternarSeleccion(inst.id);
@@ -408,6 +409,7 @@ function FondoEscenario({
 interface PropsInstrumento {
   instrumento: Instrumento;
   seleccionado: boolean;
+  navegar: boolean;
   idioma: 'es' | 'en';
   onClickInstrumento: (evento: { shiftKey: boolean; metaKey: boolean; ctrlKey: boolean }) => void;
 }
@@ -416,6 +418,7 @@ function InstrumentoLienzo({
   instrumento,
   seleccionado,
   idioma,
+  navegar,
   onClickInstrumento,
 }: PropsInstrumento) {
   const equipo = EQUIPOS_POR_ID.get(instrumento.equipoId);
@@ -433,7 +436,7 @@ function InstrumentoLienzo({
         left: `${izq}%`,
         top: `${arriba}%`,
         transform: `translate(-50%, -50%) rotate(${instrumento.rotacion}deg)`,
-        touchAction: 'none',
+        touchAction: navegar ? 'pan-x pan-y' : 'none',
       }}
       onClick={onClickInstrumento}
       onKeyDown={(evento) => {
@@ -445,7 +448,7 @@ function InstrumentoLienzo({
       role="button"
       aria-label={etiqueta}
       aria-pressed={seleccionado}
-      tabIndex={0}
+      tabIndex={navegar ? -1 : 0}
     >
       <IconoEquipo equipo={equipo} size={60} seleccionado={seleccionado} idioma={idioma} />
       <span className="ma-lienzo__etiqueta">{etiqueta}</span>
